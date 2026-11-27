@@ -243,6 +243,16 @@ server {
 }
 ```
 
+可以打開 /etc/nginx/nginx.conf 查找 include 的位置如 
+
+``` nginx
+http {
+        include /etc/nginx/conf.d/*.conf;
+        include /etc/nginx/sites-enabled/*;
+}
+```
+
+將 nginx.conf (只有 server {...} 區塊) 放置 include 的位置即可
 
 - 啟用並重載：
 
@@ -343,3 +353,13 @@ curl -I http://127.0.0.1/website/slm-llm-testing/login
 tail -f /var/log/nginx/access.log
 
 nginx -T 2>/dev/null | grep -nE "server_name|listen|location|proxy_pass"
+
+
+檢驗 node fetch 能否呼叫到 API
+node -e "fetch('http://service-test.ai-infra.aicoe.efoxconn.com/companion-models/chat-model/v1/models').then(async r=>console.log(r.status, await r.text())).catch(e=>console.error(e.message, e.cause))"
+
+
+- WebUI 部屬 (nohup)
+
+ORIGIN=http://service.ai-infra.aicoe.efoxconn.com HOST=0.0.0.0 PORT=3000 nohup node --env-file=.env build >> web.log &
+ORIGIN=http://localhost:9876 HOST=127.0.0.1 PORT=9876 nohup node --env-file=.env build >> web_local.log &

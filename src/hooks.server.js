@@ -29,3 +29,11 @@ export async function handle({ event, resolve }) {
 	
 	return resolve(event);
 }
+
+
+export function handleError({ error, event }) {
+  console.error('[handleError]', event.request.method, event.url.pathname);
+  console.error(error);
+  if (error?.cause) console.error('[cause]', error.cause);
+  return { message: 'Internal Error' }; // 對使用者回的內容，不洩漏細節
+}

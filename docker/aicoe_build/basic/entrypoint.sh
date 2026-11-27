@@ -47,9 +47,9 @@ cd "$APP_DIR"
 npm ci --omit=dev
 
 # 4) 啟動 node 與 nginx;任何一個結束就讓整個容器結束,交給 k8s 重啟
-#node build &
 #ORIGIN=http://service.com HOST=0.0.0.0 PORT=3000 node --env-file=.env build &
-HOST=0.0.0.0 PORT=3000 node --env-file=.env build &
+#HOST=0.0.0.0 PORT=3000 node --env-file=.env build > yzk_webui.log 2>&1 &
+ORIGIN=http://service.ai-infra.aicoe.efoxconn.com HOST=0.0.0.0 PORT=3000 node --env-file=.env build > yzk_webui.log 2>&1 &
 
 NODE_PID=$!
 

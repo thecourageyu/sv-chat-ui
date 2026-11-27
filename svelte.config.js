@@ -6,7 +6,8 @@ export default {
 	kit: { 
 		adapter: adapter(),
 		paths: {
-			base: '/website/slm-llm-testing',   // 開頭有 /，結尾沒有 /
+		//        base: '/website/slm-llm-testing',   // 開頭有 /，結尾沒有 /
+			base: '/website/yuzhe-frontend',   // 開頭有 /，結尾沒有 /
 		},
 	}
 };

@@ -15,7 +15,7 @@ export async function POST({ params, locals }) {
 	const chat = getChat(params.id, locals.user.id);
 	if (!chat) error(404, 'Chat not found');
 
-	const since = Math.floor(Date.now() / 1000) - 7 * DAY;
+	// const since = Math.floor(Date.now() / 1000) - 7 * DAY;
 	// const summaries = getSummariesSince(locals.user.id, since);
 	const summaries = getLatestNSummaries(locals.user.id, 7);
 	if (!summaries.length) error(400, 'No chat summaries for this user in the last 7 days.');

@@ -1,7 +1,5 @@
 import { env } from '$env/dynamic/private';
-
-const parsed = parseFloat(env.SUMMARY_SIMILARITY_THRESHOLD ?? '');
-const SIMILARITY_THRESHOLD = Number.isFinite(parsed) ? parsed : 0.9;
+import assert from "node:assert";
 
 import { error } from '@sveltejs/kit';
 import { getChat, getMessages, addMessage, getLatestMemory, getActiveProfileContent } from '$lib/server/db.js';
@@ -9,6 +7,12 @@ import { streamReply } from '$lib/server/llm.js';
 // import { retrieveMemories, retrieveSimilarSummaries, retrieveLatestMemories } from '$lib/server/memory.js';
 import { retrieveSimilarSummaries } from '$lib/server/memory.js';
 import { listTools, runToolLoop } from '$lib/server/tools.js';
+
+
+const parsed = parseFloat(env.SUMMARY_SIMILARITY_THRESHOLD ?? '');
+const limit = parseInt(env.RETRIEVE_SUMMARIES_LIMIT ?? '3');
+const SIMILARITY_THRESHOLD = Number.isFinite(parsed) ? parsed : 0.95;
+
 
 /**
  * Send a message and stream the model's reply as plain text.
@@ -49,7 +53,7 @@ export async function POST({ params, request, locals }) {
 
 					// Passed to the LLM gateway as raw keys (not baked into the
 					// prompt here) so it can rebuild the context itself.
-					similarSummaries = await retrieveSimilarSummaries(locals.user.id, lastUser, 5);
+					similarSummaries = await retrieveSimilarSummaries(locals.user.id, lastUser, limit);
 					// const rolling = getLatestSummary(locals.user.id, 'rolling');
 					// rollingMemory = rolling?.content ?? null;
 
@@ -81,8 +85,13 @@ export async function POST({ params, request, locals }) {
 				// 	if (!cancelled) controller.enqueue(enc.encode(finalAnswer));
 				// } else {
 
-			
-				similarSummaries = similarSummaries.filter((s) => s.similarity > SIMILARITY_THRESHOLD);
+
+				similarSummaries = similarSummaries.filter((s) => s.similarity >= SIMILARITY_THRESHOLD);
+				console.log("[api.chats.[id].messages.+server.js] 對話摘要保留:", similarSummaries.map((s) => ({ similarity: s.similarity, content: s.content })));
+				// assert(
+				// 	similarSummaries.every((s) => s.similarity > SIMILARITY_THRESHOLD),
+				// 	"仍有低於門檻的項目"
+				// );
 				for await (const chunk of streamReply(history, ac.signal, { systemSuffix: suffix, similarSummaries, rollingMemory, aiProfile })) {
 					full += chunk;
 					if (!cancelled) controller.enqueue(enc.encode(chunk));
